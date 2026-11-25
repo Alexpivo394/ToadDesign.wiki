@@ -10,7 +10,7 @@ ToadTheme.Mode = ToadThemeMode.Dark;   // Light, Dark или System
 *   `System` следует настройке Windows «Режим приложений» и меняется вместе с ней.
 *   `ToadTheme.ActualMode` — действующий режим: `Light` или `Dark`, с уже разрешённым `System`.
 
-Кто и где выбирает тему — переключатель в окне, настройка плагина — решает плагин.
+Библиотека сама не показывает переключателя темы: плагин решает, где и как пользователь её выбирает (кнопка в окне, пункт настроек), и записывает выбор в `ToadTheme.Mode`.
 
 <img width="860" alt="Цвета в светлой теме" src="images/page-colors-light.png" />
 <img width="860" alt="Цвета в тёмной теме" src="images/page-colors-dark.png" />
@@ -51,16 +51,66 @@ ToadTheme.Accent = new AccentScale(
 
 У каждой кисти есть цвет с тем же именем: `Toad.Color.Accent` и т. д.
 
+## Плотность
+
+```csharp
+ToadTheme.Density = ToadDensity.Compact;   // Normal (по умолчанию) или Compact
+```
+
+Компактная плотность уменьшает шрифты, высоту кнопок, полей и заголовка окна и внутренние отступы — для окон с большим числом элементов и небольших экранов. Смена плотности пересчитывает **все открытые окна и панели** этого плагина, как и смена режима. Тема и плотность не зависят друг от друга. Переключателя плотности библиотека тоже не показывает: плагин сам решает, где пользователь её выбирает, и записывает выбор в `ToadTheme.Density`.
+
+<img width="420" alt="Обычная плотность" src="images/window-mockup02-main-light.png" />
+<img width="420" alt="Компактная плотность" src="images/window-mockup02-main-light-compact.png" />
+
+Слева — `Normal`, справа — `Compact`.
+
 ## Размеры и шрифт
+
+Шрифт и радиусы от плотности не зависят:
 
 | Ключ | Значение |
 |---|---|
 | `Toad.FontFamily` | Segoe UI |
-| `Toad.FontSize` / `Small` / `Caption` | 14 / 12 / 11 |
-| `Toad.Size.Control` | 36 — высота кнопок и полей |
 | `Toad.Radius.Window` / `Control` / `Item` | 10 / 8 / 6 |
 
-Плотное окно — кнопки и поля по 34, как в больших окнах ParamChecker:
+Размеры, зависящие от плотности:
+
+| Ключ | Normal | Compact | Для чего |
+|---|---|---|---|
+| `Toad.FontSize` | 14 | 12 | Основной текст |
+| `Toad.FontSize.Small` | 12 | 11 | Мелкий текст |
+| `Toad.FontSize.Caption` | 11 | 10 | Подписи |
+| `Toad.FontSize.Title` | 13 | 12 | Название в заголовке окна |
+| `Toad.FontSize.Heading` | 18 | 15 | Заголовки |
+| `Toad.Size.Control` | 36 | 28 | Высота кнопок и полей |
+| `Toad.Size.TitleBar` | 40 | 32 | Высота заголовка окна |
+
+Отступы (`Thickness`, «16,0» — по горизонтали и вертикали):
+
+| Ключ | Normal | Compact |
+|---|---|---|
+| `Toad.Padding.Button` | 16,0 | 10,0 |
+| `Toad.Padding.Field` | 12,0 | 8,0 |
+| `Toad.Padding.Item` | 10,7 | 7,5 |
+| `Toad.Padding.Cell` | 14,0 | 10,0 |
+| `Toad.Padding.Header` | 14,8 | 10,6 |
+| `Toad.Padding.Row` | 4,6 | 3,5 |
+| `Toad.Padding.TreeItem` | 4,5 | 3,5 |
+| `Toad.Padding.Tip` | 10,5 | 7,4 |
+| `Toad.Padding.Card` | 16,14 | 11,9 |
+| `Toad.Padding.CardHeader` | 16,14 | 11,9 |
+| `Toad.Padding.CardBody` | 16,0,16,14 | 11,0,11,9 |
+| `Toad.Padding.Alert` | 14,12 | 10,8 |
+| `Toad.Padding.ExpanderHeader` | 6 | 5 |
+
+В своей разметке берите размеры из ресурсов — тогда они следуют плотности:
+
+```xml
+<TextBlock Text="Подпись" FontSize="{DynamicResource Toad.FontSize.Small}" />
+<Border Height="{DynamicResource Toad.Size.Control}" Padding="{DynamicResource Toad.Padding.Field}" />
+```
+
+Чтобы уплотнить только одно окно, а не весь плагин, переопределите ключ в ресурсах этого окна, например кнопки и поля по 34:
 
 ```xml
 <toad:ToadWindow.Resources>
